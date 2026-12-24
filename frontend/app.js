@@ -40,15 +40,37 @@ form.addEventListener("submit", async (e) => {
 
     const data = await response.json();
 
-    const mealsHtml = (data["Daily Plan"] || [])
-      .map(
-        (meal) => `
-          <div class="meal-card">
-            <strong>${meal.type}:</strong> ${meal.name}<br />
-            <small>${meal.calories} kcal | P: ${meal.protein}g · C: ${meal.carbs}g · F: ${meal.fats}g</small>
+    // Weekly plan is a list of { day, meals, total_calories }
+    const weeklyHtml = (data["Weekly Plan"] || [])
+      .map((dayItem) => {
+        const dayMeals = (dayItem.meals || [])
+          .map((meal) => {
+            const ingredients = Object.entries(meal.ingredients || {})
+              .map(([item, grams]) => `${item}: ${grams}g`)
+              .join(", ");
+
+            return `
+              <div class="meal-card">
+                <strong>${meal.type}:</strong> ${meal.name} (${meal.calories} kcal)<br />
+                <small>P: ${meal.protein}g · C: ${meal.carbs}g · F: ${meal.fats}g</small><br />
+                <small class="ingredients"><em>Ingredients:</em> ${ingredients || "Not specified"}</small>
+              </div>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="day-block">
+            <h4>${dayItem.day} — ${dayItem.total_calories} kcal</h4>
+            ${dayMeals || "<p>No matching 3-meal combo found.</p>"}
           </div>
-        `
-      )
+        `;
+      })
+      .join("");
+
+    // Grocery list is { ingredient: total_grams }
+    const groceryHtml = Object.entries(data["Grocery List (grams)"] || {})
+      .map(([item, grams]) => `<li><strong>${item}:</strong> ${grams}g</li>`)
       .join("");
 
     resultsDiv.innerHTML = `
@@ -61,12 +83,16 @@ form.addEventListener("submit", async (e) => {
         Carbs ${data["Macronutrients"]["Carbs"]}g ·
         Fats ${data["Macronutrients"]["Fats"]}g
       </p>
-      <h3>Daily Meal Plan (${data["Total Calories"]} kcal)</h3>
-      ${mealsHtml || "<p>No matching 3-meal combo found with those restrictions.</p>"}
+
+      <h3>Weekly Grocery List</h3>
+      <ul class="grocery-list">${groceryHtml || "<li>No ingredients listed.</li>"}</ul>
+
+      <h3>7-Day Meal Plan</h3>
+      ${weeklyHtml}
     `;
   } catch (err) {
     resultsDiv.innerHTML =
-      '<p class="error">Could not reach the API. Make sure Uvicorn is running on port 8001.</p>';
+      '<p class="error">Could not reach the API. Make sure Uvicorn is running on port 8000.</p>';
   }
 });
 

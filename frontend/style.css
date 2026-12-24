@@ -109,3 +109,25 @@ button.secondary:hover {
   color: #dc2626;
   font-weight: 500;
 }
+.grocery-list {
+  columns: 2;
+  padding-left: 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.day-block {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.day-block h4 {
+  margin: 0 0 0.5rem 0;
+  color: #1e293b;
+}
+
+.ingredients {
+  color: #475569;
+}
+

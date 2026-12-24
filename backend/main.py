@@ -1,7 +1,14 @@
 from fastapi import FastAPI
 from backend.meals import MEALS
 from backend.user_data import UserData
-from backend.services import calculate_calories, calculate_macronutrients, filter_meals, build_daily_plan
+from backend.services import (
+    build_grocery_list, 
+    calculate_calories, 
+    calculate_macronutrients, 
+    filter_meals, 
+    build_weekly_plan,
+    build_grocery_list
+)
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 app.add_middleware(
@@ -19,7 +26,8 @@ def diet_plan(user: UserData):
     bmr, tdee, caloric_needs = calculate_calories(user)
     protein, carbs, fats = calculate_macronutrients(caloric_needs)
     safe_meals = filter_meals(user)
-    daily_plan, total_calories = build_daily_plan(safe_meals, caloric_needs)
+    weekly_plan = build_weekly_plan(safe_meals, caloric_needs)
+    grocery_list = build_grocery_list(weekly_plan)
     return {
         "BMR": round(bmr, 2),
         "TDEE": round(tdee, 2),
@@ -31,6 +39,6 @@ def diet_plan(user: UserData):
             },
         "Allergies": user.allergies,
         "Safe Meals": safe_meals,
-        "Daily Plan": daily_plan,
-        "Total Calories": round(total_calories, 2)
+        "Weekly Plan": weekly_plan,
+        "Grocery List (grams)": grocery_list,
     }

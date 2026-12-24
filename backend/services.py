@@ -23,6 +23,7 @@ GOAL_ADJUSTMENTS = {
     "gain weight": 200,
     }
 }
+DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 def calculate_calories(user: UserData):
     gender = user.gender.lower()
     goal = user.goal.lower()
@@ -52,7 +53,7 @@ def filter_meals(user: UserData):
     safe_meals = []
     for meal in MEALS:
         has_allergy = False
-        for allergy in meal["alergies"]:
+        for allergy in meal["allergens"]:
             if allergy in user.allergies:
                 has_allergy = True
                 break
@@ -90,3 +91,55 @@ def build_daily_plan(safe_meals: list, caloric_needs: float):
                     daily_plan = [b, l, d]
                     total_calories = colaries
     return daily_plan, total_calories
+
+def build_weekly_plan(safe_meals, caloric_needs):
+    weekly_plan = []
+    used_meals = []
+    counter = 0
+
+    daily_plan = []
+    total_calories = 0
+
+    for day in DAYS_OF_WEEK:
+        # Generate a new combo every 2 days (Mon, Wed, Fri, Sun)
+        if counter % 2 == 0:
+            # Keep only meals whose names aren't in used_meals
+            available_meals = [m for m in safe_meals if m["name"] not in used_meals]
+
+            # If we run low on unused meals, fall back to all safe_meals
+            if len(available_meals) < 3:
+                available_meals = safe_meals
+
+            daily_plan, total_calories = build_daily_plan(available_meals, caloric_needs)
+
+            # Fallback if the unused subset didn't have a valid B+L+D combo
+            if not daily_plan:
+                daily_plan, total_calories = build_daily_plan(safe_meals, caloric_needs)
+
+            # Track the names of the meals we just picked
+            for meal in daily_plan:
+                used_meals.append(meal["name"])
+
+        weekly_plan.append({
+            "day": day,
+            "meals": daily_plan,
+            "total_calories": total_calories
+        })
+        counter += 1
+
+    return weekly_plan
+
+def build_grocery_list(weekly_plan):
+    groceries = {}
+
+    for day_data in weekly_plan:
+        for meal in day_data["meals"]:
+            for ingredient, grams in meal.get("ingredients", {}).items():
+                key = ingredient.strip().lower()
+                groceries[key] = groceries.get(key, 0) + grams
+
+    return dict(sorted(groceries.items()))
+
+
+
+
