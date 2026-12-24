@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health & Diet Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Health & Diet Planner</h1>
+
+    <form id="diet-form" class="card">
+      <div class="row">
+        <label>
+          Age
+          <input type="number" id="age" value="22" min="1" required />
+        </label>
+        <label>
+          Weight (kg)
+          <input type="number" step="0.1" id="weight" value="75" min="1" required />
+        </label>
+        <label>
+          Height (cm)
+          <input type="number" step="0.1" id="height" value="180" min="1" required />
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Gender
+          <select id="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </label>
+
+        <label>
+          Activity Level
+          <select id="activity_level">
+            <option value="sedentary">Sedentary</option>
+            <option value="lightly active">Lightly Active</option>
+            <option value="moderately active" selected>Moderately Active</option>
+            <option value="very active">Very Active</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Goal
+        <select id="goal">
+          <option value="lose weight">Lose Weight</option>
+          <option value="maintain weight" selected>Maintain Weight</option>
+          <option value="gain weight">Gain Weight</option>
+        </select>
+      </label>
+
+      <label>
+        Allergies (comma-separated)
+        <input type="text" id="allergies" placeholder="e.g. gluten, dairy" />
+      </label>
+
+      <label>
+        Dislikes (comma-separated)
+        <input type="text" id="dislikes" placeholder="e.g. fish, tofu" />
+      </label>
+
+      <div class="buttons">
+        <button type="submit" id="submit-btn">Generate Diet Plan</button>
+        <button type="button" id="reset-btn" class="secondary">Reset</button>
+      </div>
+    </form>
+
+    <section id="results" class="card hidden"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

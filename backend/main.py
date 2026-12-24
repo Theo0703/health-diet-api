@@ -2,7 +2,15 @@ from fastapi import FastAPI
 from backend.meals import MEALS
 from backend.user_data import UserData
 from backend.services import calculate_calories, calculate_macronutrients, filter_meals, build_daily_plan
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @app.get("/")
 def home():
      return {"message": "Health App & TDEE API is running!"}
