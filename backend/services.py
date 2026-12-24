@@ -90,7 +90,43 @@ def build_daily_plan(safe_meals: list, caloric_needs: float):
                     smallest_calorie_difference = calorie_difference
                     daily_plan = [b, l, d]
                     total_calories = colaries
+    
+    # Scale portions to match caloric_needs
+    if len(daily_plan) > 0 and total_calories > 0:
+        scale_factor = caloric_needs / total_calories
+        if scale_factor < 0.6:
+            scale_factor = 0.6
+        if scale_factor > 2.2:
+            scale_factor = 2.2
+
+        scaled_plan = []
+        scaled_total_calories = 0
+        for meal in daily_plan:
+            scaled_ingredients = {}
+            for ingredient, grams in meal["ingredients"].items():
+                scaled_ingredients[ingredient] = round(grams * scale_factor)
+
+            scaled_calories = round(meal["calories"] * scale_factor)
+            scaled_meal = {
+                "name": meal["name"],
+                "type": meal["type"],
+                "calories": scaled_calories,
+                "protein": round(meal["protein"] * scale_factor, 1),
+                "carbs": round(meal["carbs"] * scale_factor, 1),
+                "fats": round(meal["fats"] * scale_factor, 1),
+                "allergens": meal["allergens"],
+                "ingredients": scaled_ingredients
+            }
+            scaled_plan.append(scaled_meal)
+            scaled_total_calories = scaled_total_calories + scaled_calories
+
+        daily_plan = scaled_plan
+        total_calories = scaled_total_calories
+
     return daily_plan, total_calories
+
+
+
 
 def build_weekly_plan(safe_meals, caloric_needs):
     weekly_plan = []
